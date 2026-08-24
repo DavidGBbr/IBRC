@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 
 import { ETAPAS } from "@/constants/etapas";
 import Modal from "@/components/Modal";
+import { getPostVoteRoute } from "@/lib/voting-flow";
 
 type VoteApiResponse = {
   ballotId?: string;
@@ -22,7 +23,6 @@ export default function Urna() {
   const [opcoesSelecionadas, setOpcoesSelecionadas] = useState<string[]>([]);
   const [modalConfirmacaoOpen, setModalConfirmacaoOpen] = useState(false);
   const [modalBrancoOpen, setModalBrancoOpen] = useState(false);
-  const [modalFinalizacaoOpen, setModalFinalizacaoOpen] = useState(false);
   const [votoEmBranco, setVotoEmBranco] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -65,12 +65,15 @@ export default function Urna() {
   }, []);
 
   const proximo = useCallback(() => {
-    if (etapaAtualIndex + 1 >= ETAPAS.length) {
-      setModalFinalizacaoOpen(true);
-    } else {
-      setEtapaAtualIndex((prev) => prev + 1);
+    const postVoteRoute = getPostVoteRoute(etapaAtualIndex, ETAPAS.length);
+
+    if (postVoteRoute) {
+      router.push(postVoteRoute);
+      return;
     }
-  }, [etapaAtualIndex]);
+
+    setEtapaAtualIndex((prev) => prev + 1);
+  }, [etapaAtualIndex, router]);
 
   const confirmarVoto = useCallback(async () => {
     if (isSaving) {
@@ -119,22 +122,13 @@ export default function Urna() {
     votoEmBranco,
   ]);
 
-  const reiniciar = useCallback(() => {
-    setModalFinalizacaoOpen(false);
-    setEtapaAtualIndex(0);
-    setBallotId(undefined);
-    setOpcoesSelecionadas([]);
-    setVotoEmBranco(false);
-    setError(null);
-  }, []);
-
   const verificarResultado = useCallback(() => {
     router.push("/resultado");
   }, [router]);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (isSaving || modalFinalizacaoOpen) {
+      if (isSaving) {
         return;
       }
 
@@ -176,7 +170,6 @@ export default function Urna() {
     isSaving,
     modalBrancoOpen,
     modalConfirmacaoOpen,
-    modalFinalizacaoOpen,
     toggleOpcao,
     verificarResultado,
   ]);
@@ -292,21 +285,6 @@ export default function Urna() {
         disabled={isSaving}
       />
 
-      <Modal
-        isOpen={modalFinalizacaoOpen}
-        title="Voto Finalizado!"
-        message={
-          <>
-            Sua votação foi registrada com sucesso.
-            <br />
-            <br />
-            A IBRC agradece a sua participação na votação.
-          </>
-        }
-        confirmText="Fechar"
-        onConfirm={reiniciar}
-        showCancel={false}
-      />
     </div>
   );
 }
