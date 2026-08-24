@@ -9,6 +9,7 @@ interface ModalProps {
     confirmText?: string;
     cancelText?: string;
     showCancel?: boolean;
+    disabled?: boolean;
 }
 
 export default function Modal({
@@ -20,6 +21,7 @@ export default function Modal({
     confirmText = 'Confirmar',
     cancelText = 'Cancelar',
     showCancel = true,
+    disabled = false,
 }: ModalProps) {
     if (!isOpen) return null;
 
@@ -32,6 +34,7 @@ export default function Modal({
                     {showCancel && onCancel && (
                         <button
                             onClick={onCancel}
+                            disabled={disabled}
                             className="bg-red-700 text-mainTxt px-6 py-2 rounded text-xl hover:bg-mainTxt hover:text-btnTxt transition-colors border border-transparent hover:border-btnTxt cursor-pointer"
                         >
                             {cancelText}
@@ -40,7 +43,8 @@ export default function Modal({
                     {onConfirm && (
                         <button
                             onClick={onConfirm}
-                            className="bg-green-700 text-mainTxt px-6 py-2 rounded text-xl hover:bg-mainTxt hover:text-btnTxt transition-colors border border-transparent hover:border-btnTxt cursor-pointer"
+                            disabled={disabled}
+                            className="bg-green-700 text-mainTxt px-6 py-2 rounded text-xl hover:bg-mainTxt hover:text-btnTxt transition-colors border border-transparent hover:border-btnTxt cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
                         >
                             {confirmText}
                         </button>

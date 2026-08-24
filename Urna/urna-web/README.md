@@ -1,36 +1,51 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Urna IBRC
 
-## Getting Started
+Aplicação Next.js para votação da IBRC, com votos anônimos persistidos no PostgreSQL do Neon.
 
-First, run the development server:
+## Requisitos
+
+- Node.js 20 ou superior
+- Uma base PostgreSQL no Neon
+
+## Configuração local
+
+Instale as dependências:
+
+```bash
+npm install
+```
+
+Crie o arquivo de ambiente local:
+
+```bash
+cp .env.example .env.local
+```
+
+Defina `DATABASE_URL` em `.env.local` com a string de conexão do Neon. Esse arquivo é ignorado pelo Git e a variável não deve usar o prefixo `NEXT_PUBLIC_`.
+
+## Banco de dados
+
+Execute o arquivo `drizzle/0000_create_ballots.sql` no SQL Editor do Neon. A migração cria as tabelas `ballots` e `ballot_votes`, que armazenam cédulas anônimas e um voto por cargo.
+
+## Desenvolvimento
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Acesse [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Verificação
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm test
+npm run lint
+npx tsc --noEmit
+npm run build
+```
 
-## Learn More
+## Configuração da eleição
 
-To learn more about Next.js, take a look at the following resources:
+Cargos e candidatos são mantidos em `src/constants/etapas.ts`. Cada cargo e candidato possui um ID estável usado na persistência, enquanto o nome exibido pode ser ajustado no código.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Os resultados em `/resultado` são carregados do Neon e consideram apenas cédulas concluídas. O PDF é gerado no navegador com os resultados retornados pela API.
