@@ -1,21 +1,32 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
+import Image from "next/image";
 import jsPDF from "jspdf";
 import { useRouter } from "next/navigation";
 
 import type { Results } from "@/lib/voting";
+import { canAccessResults } from "@/lib/result-access";
 
 export const dynamic = "force-dynamic";
 
 export default function Resultado() {
   const router = useRouter();
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [loginError, setLoginError] = useState<string | null>(null);
   const [resultados, setResultados] = useState<Results | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    if (!isAuthenticated) {
+      return;
+    }
+
     let isCancelled = false;
+    setIsLoading(true);
 
     const carregarResultados = async () => {
       try {
@@ -58,7 +69,20 @@ export default function Resultado() {
     return () => {
       isCancelled = true;
     };
-  }, []);
+  }, [isAuthenticated]);
+
+  const entrar = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+
+    if (!canAccessResults(username, password)) {
+      setLoginError("Usuário ou senha inválidos.");
+      return;
+    }
+
+    setLoginError(null);
+    setPassword("");
+    setIsAuthenticated(true);
+  };
 
   const gerarPDF = () => {
     if (!resultados) return;
@@ -94,6 +118,85 @@ export default function Resultado() {
 
     doc.save("resultado_votacao.pdf");
   };
+
+  if (!isAuthenticated) {
+    return (
+      <main className="min-h-[100svh] bg-primary px-4 py-6 text-white sm:px-6 sm:py-10 flex items-center justify-center">
+        <section className="w-full max-w-md rounded-[2rem] bg-secondary p-6 text-primary shadow-2xl sm:p-10">
+          <div className="mx-auto w-20 sm:w-24">
+            <Image
+              src="/ico/ibrc.ico"
+              alt="Logo IBRC"
+              width={160}
+              height={160}
+              className="h-auto w-full drop-shadow-md"
+              priority
+            />
+          </div>
+
+          <h1 className="mt-6 text-center text-2xl font-bold sm:text-3xl">
+            Acesso aos resultados
+          </h1>
+          <p className="mt-2 text-center text-sm text-primary/75 sm:text-base">
+            Informe suas credenciais para continuar.
+          </p>
+
+          <form onSubmit={entrar} className="mt-7 space-y-4">
+            <div>
+              <label htmlFor="resultado-usuario" className="mb-1 block font-bold">
+                Usuário
+              </label>
+              <input
+                id="resultado-usuario"
+                type="text"
+                value={username}
+                onChange={(event) => setUsername(event.target.value)}
+                autoComplete="username"
+                required
+                className="w-full rounded-xl border-2 border-primary/20 bg-white px-4 py-3 text-lg text-primary outline-none transition focus:border-primary"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="resultado-senha" className="mb-1 block font-bold">
+                Senha
+              </label>
+              <input
+                id="resultado-senha"
+                type="password"
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                autoComplete="current-password"
+                required
+                className="w-full rounded-xl border-2 border-primary/20 bg-white px-4 py-3 text-lg text-primary outline-none transition focus:border-primary"
+              />
+            </div>
+
+            {loginError && (
+              <p role="alert" className="rounded-xl bg-red-100 px-4 py-3 text-center font-semibold text-red-800">
+                {loginError}
+              </p>
+            )}
+
+            <button
+              type="submit"
+              className="w-full rounded-xl bg-primary px-5 py-3 text-lg font-bold text-white shadow-md transition hover:bg-primary/90 focus:outline-none focus:ring-4 focus:ring-primary/30"
+            >
+              Entrar
+            </button>
+          </form>
+
+          <button
+            type="button"
+            onClick={() => router.push("/")}
+            className="mt-4 w-full rounded-xl border-2 border-primary px-5 py-3 font-bold text-primary transition hover:bg-primary hover:text-secondary"
+          >
+            Voltar para a Urna
+          </button>
+        </section>
+      </main>
+    );
+  }
 
   if (isLoading) {
     return (
