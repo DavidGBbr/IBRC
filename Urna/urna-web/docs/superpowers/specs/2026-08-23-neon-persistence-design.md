@@ -57,6 +57,8 @@ ballot_votes (
 
 O servidor valida o cargo, os candidatos, os limites mínimo/máximo e a coerência entre voto em branco e candidatos selecionados usando a configuração central `ETAPAS`. A restrição única impede duas gravações para o mesmo cargo dentro da mesma cédula.
 
+Cada cargo e candidato terá um `id` estável em `ETAPAS`; o texto exibido ao eleitor ficará separado do identificador persistido. `ballot_votes.stage_id` e `selected_candidates` armazenarão esses IDs, evitando acoplar os votos a mudanças de grafia ou numeração visual.
+
 ### Registro de votos
 
 Ao confirmar a primeira etapa, o cliente chama `POST /api/votes` sem `ballotId`; o servidor cria uma cédula `in_progress` e grava a etapa. Nas etapas seguintes, o cliente envia o mesmo `ballotId`. Na última etapa, o servidor grava o voto e altera a cédula para `completed` dentro de uma transação.
@@ -102,4 +104,3 @@ Cada cargo sempre aparece, mesmo quando ainda não há votos, e cada candidato c
 - Lint e TypeScript via `npm run lint` e `npm run build`.
 - Smoke test local com `DATABASE_URL` configurada: registrar uma cédula completa, consultar `/api/results`, confirmar a contagem e gerar o PDF.
 - Verificação de que nenhum segredo aparece em arquivos versionados e de que o resultado não depende de query string ou `localStorage`.
-
