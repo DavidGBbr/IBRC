@@ -1,11 +1,12 @@
-import { neon } from "@neondatabase/serverless";
-import { drizzle } from "drizzle-orm/neon-http";
+import { Pool } from "@neondatabase/serverless";
+import { drizzle } from "drizzle-orm/neon-serverless";
 
 import * as schema from "./schema";
 
 type Database = ReturnType<typeof drizzle>;
 
 let database: Database | undefined;
+let pool: Pool | undefined;
 
 export function getDb(): Database {
   if (database) {
@@ -18,8 +19,8 @@ export function getDb(): Database {
     throw new Error("DATABASE_URL não está configurada.");
   }
 
-  const sql = neon(databaseUrl);
-  database = drizzle(sql, { schema });
+  pool = new Pool({ connectionString: databaseUrl });
+  database = drizzle(pool, { schema });
 
   return database;
 }

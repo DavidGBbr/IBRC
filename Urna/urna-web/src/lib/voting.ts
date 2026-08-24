@@ -80,7 +80,7 @@ export function validateVoteSubmission(
   }
 
   return {
-    ...(ballotId ? { ballotId } : {}),
+    ...(ballotId !== undefined ? { ballotId } : {}),
     stageId,
     selectedCandidateIds: candidateIds,
     isBlank,

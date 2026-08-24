@@ -32,7 +32,7 @@ Reduz dependências, mas espalha consultas e validações manuais pelo código, 
 
 ### Camada de dados
 
-O módulo `src/db/index.ts` cria a conexão usando exclusivamente `process.env.DATABASE_URL`. O módulo `src/db/schema.ts` declara as tabelas e os tipos Drizzle. A migração SQL cria as mesmas estruturas no Neon.
+O módulo `src/db/index.ts` cria um pool Node.js usando exclusivamente `process.env.DATABASE_URL` e o driver `neon-serverless`, que permite transações. O módulo `src/db/schema.ts` declara as tabelas e os tipos Drizzle. A migração SQL cria as mesmas estruturas no Neon.
 
 As tabelas serão:
 

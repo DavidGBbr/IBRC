@@ -4,7 +4,7 @@
 
 **Goal:** Persist complete anonymous IBRC ballots in Neon PostgreSQL and serve centralized results through the Next.js application.
 
-**Architecture:** Keep the fixed election configuration in `src/constants/etapas.ts` with stable IDs for stages and candidates. Use Drizzle ORM with `@neondatabase/serverless` in Node.js route handlers, storing an `in_progress` or `completed` ballot plus one vote row per stage. The browser submits each confirmed stage to `/api/votes`; `/api/results` aggregates only completed ballots.
+**Architecture:** Keep the fixed election configuration in `src/constants/etapas.ts` with stable IDs for stages and candidates. Use Drizzle ORM with the `neon-serverless` driver and a Node.js `Pool` in route handlers, storing an `in_progress` or `completed` ballot plus one vote row per stage. The browser submits each confirmed stage to `/api/votes`; `/api/results` aggregates only completed ballots.
 
 **Tech Stack:** Next.js 16 App Router, React 19, TypeScript, Drizzle ORM, `@neondatabase/serverless`, Neon PostgreSQL, Vitest, jsPDF, Tailwind CSS 4.
 
@@ -76,7 +76,7 @@ In `src/db/index.ts`, export:
 export function getDb(): ReturnType<typeof drizzle>;
 ```
 
-Read `process.env.DATABASE_URL` only inside `getDb()`, throw a clear configuration error when it is missing, create the Neon SQL client with `neon(databaseUrl)`, and return `drizzle(sql, { schema })`. Do not instantiate the connection at module import time so `next build` can load route modules without a local secret.
+Read `process.env.DATABASE_URL` only inside `getDb()`, throw a clear configuration error when it is missing, create a `Pool({ connectionString: databaseUrl })` from `@neondatabase/serverless`, and return `drizzle(pool, { schema })` from `drizzle-orm/neon-serverless`. Do not instantiate the pool at module import time so `next build` can load route modules without a local secret. Use this driver because `neon-http` does not support Drizzle transactions.
 
 - [ ] **Step 5: Add the SQL migration.**
 
