@@ -56,6 +56,8 @@ export default function ResetVotesModal({
         method: "DELETE",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ username, password, confirmation }),
+      }).catch(() => {
+        throw new Error(GENERIC_ERROR);
       });
       const payload = (await response.json().catch(() => ({}))) as {
         error?: string;

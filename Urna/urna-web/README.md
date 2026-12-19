@@ -50,4 +50,4 @@ Cargos e candidatos são mantidos em `src/constants/etapas.ts`. Cada cargo e can
 
 Os resultados em `/resultado` são carregados do Neon e consideram apenas cédulas concluídas. O PDF é gerado no navegador com os resultados retornados pela API.
 
-A tela `/resultado` tem o botão **Zerar votos**, que apaga todas as cédulas depois de confirmar com `ZERAR` e a senha de administrador.
+A tela `/resultado` tem o botão **Zerar votos**, que apaga todas as cédulas depois de confirmar com `ZERAR` e a senha de administrador. Use-o só quando ninguém estiver votando: uma cédula em andamento é apagada e a urna mostra erro no cargo seguinte.
