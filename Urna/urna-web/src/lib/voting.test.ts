@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { ETAPAS } from "../constants/etapas";
 import {
   aggregateCompletedVotes,
   createEmptyResults,
@@ -69,7 +70,7 @@ describe("results", () => {
   it("creates every configured stage and candidate with zero counts", () => {
     const results = createEmptyResults();
 
-    expect(Object.keys(results)).toHaveLength(7);
+    expect(Object.keys(results)).toHaveLength(ETAPAS.length);
     expect(results["Diácono"]).toMatchObject({
       "1.Alexandro": 0,
       "Voto em Branco": 0,
