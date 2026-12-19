@@ -6,6 +6,7 @@ import jsPDF from "jspdf";
 import { useRouter } from "next/navigation";
 
 import type { Results } from "@/lib/voting";
+import ResetVotesModal from "@/components/ResetVotesModal";
 import { canAccessResults } from "@/lib/result-access";
 
 export const dynamic = "force-dynamic";
@@ -19,6 +20,8 @@ export default function Resultado() {
   const [resultados, setResultados] = useState<Results | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [resetOpen, setResetOpen] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     if (!isAuthenticated) {
@@ -69,7 +72,7 @@ export default function Resultado() {
     return () => {
       isCancelled = true;
     };
-  }, [isAuthenticated]);
+  }, [isAuthenticated, reloadKey]);
 
   const entrar = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -264,12 +267,28 @@ export default function Resultado() {
           Gerar PDF
         </button>
         <button
+          onClick={() => setResetOpen(true)}
+          className="bg-red-700 text-white border-2 border-red-700 rounded-xl px-8 py-3 md:py-4 text-lg md:text-xl font-bold cursor-pointer hover:bg-red-800 transition-all shadow-lg w-full sm:w-auto"
+        >
+          Zerar votos
+        </button>
+        <button
           onClick={() => router.push("/")}
           className="bg-primary border-2 border-secondary text-secondary rounded-xl px-8 py-3 md:py-4 text-lg md:text-xl font-bold cursor-pointer hover:bg-secondary hover:text-primary transition-all shadow-lg w-full sm:w-auto"
         >
           Voltar para a Urna
         </button>
       </div>
+
+      <ResetVotesModal
+        isOpen={resetOpen}
+        username={username}
+        onCancel={() => setResetOpen(false)}
+        onReset={() => {
+          setResetOpen(false);
+          setReloadKey((key) => key + 1);
+        }}
+      />
     </div>
   );
 }

@@ -49,3 +49,5 @@ npm run build
 Cargos e candidatos são mantidos em `src/constants/etapas.ts`. Cada cargo e candidato possui um ID estável usado na persistência, enquanto o nome exibido pode ser ajustado no código.
 
 Os resultados em `/resultado` são carregados do Neon e consideram apenas cédulas concluídas. O PDF é gerado no navegador com os resultados retornados pela API.
+
+A tela `/resultado` tem o botão **Zerar votos**, que apaga todas as cédulas depois de confirmar com `ZERAR` e a senha de administrador.
