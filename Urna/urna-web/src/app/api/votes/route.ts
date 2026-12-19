@@ -4,6 +4,7 @@ import { NextResponse } from "next/server";
 import { getDb } from "@/db";
 import { ballotVotes, ballots } from "@/db/schema";
 import { ETAPAS } from "@/constants/etapas";
+import { validateResetRequest } from "@/lib/reset";
 import { validateVoteSubmission, type ValidatedVote } from "@/lib/voting";
 
 export const runtime = "nodejs";
@@ -140,5 +141,32 @@ export async function POST(request: Request) {
 
     console.error("Erro ao registrar voto:", error);
     return errorResponse("Não foi possível registrar o voto. Tente novamente.", 500);
+  }
+}
+
+export async function DELETE(request: Request) {
+  let body: unknown;
+
+  try {
+    body = await request.json();
+  } catch {
+    return errorResponse("O corpo da requisição é inválido.", 400);
+  }
+
+  const validation = validateResetRequest(body);
+
+  if (!validation.ok) {
+    return errorResponse(validation.error, validation.status);
+  }
+
+  try {
+    const deleted = await getDb()
+      .delete(ballots)
+      .returning({ id: ballots.id });
+
+    return NextResponse.json({ deletedBallots: deleted.length });
+  } catch (error) {
+    console.error("Erro ao zerar votos:", error);
+    return errorResponse("Não foi possível zerar os votos. Tente novamente.", 500);
   }
 }
